@@ -27,6 +27,16 @@ describe('somarHoras', () => {
     expect(formatarHoras(somarHoras('08:00\t04:00\n02:00').totalSegundos)).toBe('14:00')
   })
 
+  it('desconta horas negativas com espaço, sinal tipográfico, parênteses ou sinal no fim', () => {
+    const r = somarHoras('08:00\n- 00:30\n−00:15\n– 00:15\n(01:00)\n00:30-\n-0:30')
+    expect(r.ignoradas).toBe(0)
+    expect(formatarHoras(r.totalSegundos)).toBe('05:00')
+  })
+
+  it('total negativo quando o saldo é negativo', () => {
+    expect(formatarHoras(somarHoras('- 02:00\n01:30').totalSegundos)).toBe('-00:30')
+  })
+
   it('formata decimal em pt-BR', () => {
     expect(formatarDecimal(37.5 * 3600)).toBe('37,50')
     expect(formatarHoras(-90 * 60)).toBe('-01:30')

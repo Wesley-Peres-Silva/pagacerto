@@ -67,7 +67,7 @@ export default function HorasPage() {
             className="min-h-[320px] w-full resize-y rounded-xl border border-input bg-background p-4 font-mono text-sm outline-none focus-visible:border-primary focus-visible:ring-4 focus-visible:ring-primary/15"
           />
           <p className="text-xs text-muted-foreground">
-            Aceita 08:30, 8:30:15, 37:45, -01:15 (saldo negativo), 8h30, 45min e decimais (8,5 = 8h30). Pode colar várias colunas: cada célula entra na soma.
+            Aceita 08:30, 8:30:15, 37:45, horas negativas (-01:15, - 00:30 ou (00:30)), 8h30, 45min e decimais (8,5 = 8h30). Pode colar várias colunas: cada célula entra na soma.
           </p>
         </section>
 

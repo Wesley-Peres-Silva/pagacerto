@@ -30,6 +30,14 @@ const DECIMAL = /^(-)?(\d{1,6})(?:[.,](\d+))?$/
 function lerUma(bruto: string): { segundos: number; leitura: string } | null {
   let t = bruto.trim().replace(/\s+/g, ' ')
   if (!t) return null
+  // Sinal negativo como o Excel/RH costuma colar: "- 00:30" (com espaço), "−00:30" (sinal
+  // tipográfico), "–00:30" (traço), "(00:30)" (contábil) ou "00:30-" (sinal no fim).
+  t = t.replace(/^[\u2212\u2013\u2014]/, '-')
+  const contabil = t.match(/^\((.+)\)$/)
+  if (contabil) t = `-${contabil[1].trim()}`
+  const sinalNoFim = t.match(/^([^-].*?)\s*[-\u2212\u2013]$/)
+  if (sinalNoFim) t = `-${sinalNoFim[1]}`
+  t = t.replace(/^-\s+/, '-')
   // "01/01/1900 08:30:00" ou "1900-01-01 08:30" → só a parte da hora
   const comData = t.match(/^\d{1,4}[/-]\d{1,2}[/-]\d{1,4}\s+(.+)$/)
   if (comData) t = comData[1]
