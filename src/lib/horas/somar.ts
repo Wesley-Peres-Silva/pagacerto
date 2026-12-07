@@ -19,6 +19,12 @@ export interface LinhaHora {
 export interface ResultadoSoma {
   linhas: LinhaHora[]
   totalSegundos: number
+  /** Soma só das linhas positivas (segundos, >= 0). */
+  positivoSegundos: number
+  /** Soma só das linhas negativas (segundos, <= 0). */
+  negativoSegundos: number
+  qtdPositivas: number
+  qtdNegativas: number
   validas: number
   ignoradas: number
 }
@@ -78,9 +84,15 @@ export function somarHoras(texto: string): ResultadoSoma {
     }
   })
   const validas = linhas.filter((l) => l.segundos !== null)
+  const pos = validas.filter((l) => (l.segundos ?? 0) >= 0)
+  const neg = validas.filter((l) => (l.segundos ?? 0) < 0)
   return {
     linhas,
     totalSegundos: validas.reduce((acc, l) => acc + (l.segundos ?? 0), 0),
+    positivoSegundos: pos.reduce((acc, l) => acc + (l.segundos ?? 0), 0),
+    negativoSegundos: neg.reduce((acc, l) => acc + (l.segundos ?? 0), 0),
+    qtdPositivas: pos.length,
+    qtdNegativas: neg.length,
     validas: validas.length,
     ignoradas: linhas.length - validas.length,
   }

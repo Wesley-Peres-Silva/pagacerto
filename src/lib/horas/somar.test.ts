@@ -37,6 +37,14 @@ describe('somarHoras', () => {
     expect(formatarHoras(somarHoras('- 02:00\n01:30').totalSegundos)).toBe('-00:30')
   })
 
+  it('separa o total das positivas e das negativas', () => {
+    const r = somarHoras('08:00\n- 00:30\n02:15\n(01:00)')
+    expect(formatarHoras(r.positivoSegundos)).toBe('10:15')
+    expect(formatarHoras(r.negativoSegundos)).toBe('-01:30')
+    expect(formatarHoras(r.totalSegundos)).toBe('08:45')
+    expect([r.qtdPositivas, r.qtdNegativas]).toEqual([2, 2])
+  })
+
   it('formata decimal em pt-BR', () => {
     expect(formatarDecimal(37.5 * 3600)).toBe('37,50')
     expect(formatarHoras(-90 * 60)).toBe('-01:30')

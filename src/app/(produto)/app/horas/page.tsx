@@ -1,7 +1,7 @@
 'use client'
 
 import { useMemo, useState } from 'react'
-import { Check, ClipboardPaste, Clock, Copy, RotateCcw } from 'lucide-react'
+import { Check, ClipboardPaste, Clock, Copy, FileSpreadsheet, Loader2, Minus, Plus, RotateCcw } from 'lucide-react'
 import { formatarDecimal, formatarHoras, somarHoras } from '@/lib/horas/somar'
 import { cn } from '@/lib/utils'
 
@@ -14,6 +14,23 @@ export default function HorasPage() {
   const r = useMemo(() => somarHoras(texto), [texto])
   const total = formatarHoras(r.totalSegundos)
   const decimal = formatarDecimal(r.totalSegundos)
+  const [exportando, setExportando] = useState(false)
+
+  async function exportar() {
+    setExportando(true)
+    try {
+      const { gerarPlanilhaHoras } = await import('@/lib/horas/exportar')
+      const blob = await gerarPlanilhaHoras(r)
+      const url = URL.createObjectURL(blob)
+      const a = document.createElement('a')
+      a.href = url
+      a.download = `soma-de-horas-${new Date().toLocaleDateString('pt-BR').replaceAll('/', '-')}.xlsx`
+      a.click()
+      setTimeout(() => URL.revokeObjectURL(url), 1000)
+    } finally {
+      setExportando(false)
+    }
+  }
 
   async function colar() {
     try {
@@ -73,7 +90,7 @@ export default function HorasPage() {
 
         <aside className="flex flex-col gap-4">
           <div className="rounded-2xl bg-[#04382b] p-6 text-white">
-            <p className="text-xs font-semibold tracking-wider text-white/55 uppercase">Total</p>
+            <p className="text-xs font-semibold tracking-wider text-white/55 uppercase">Saldo (positivas − negativas)</p>
             <p className="mt-1 font-mono text-5xl font-semibold tabular-nums">{total}</p>
             <p className="mt-1 text-sm text-white/65">{decimal} horas decimais</p>
             <div className="mt-4 flex gap-2">
@@ -85,6 +102,29 @@ export default function HorasPage() {
               ))}
             </div>
           </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-4">
+              <p className="flex items-center gap-1 text-xs font-medium text-emerald-800"><Plus className="size-3.5" aria-hidden /> Positivas ({r.qtdPositivas})</p>
+              <p className="mt-0.5 font-mono text-2xl font-semibold tabular-nums text-emerald-900">{formatarHoras(r.positivoSegundos)}</p>
+              <p className="text-xs text-emerald-800/70">{formatarDecimal(r.positivoSegundos)} h</p>
+            </div>
+            <div className="rounded-2xl border border-red-200 bg-red-50 p-4">
+              <p className="flex items-center gap-1 text-xs font-medium text-red-800"><Minus className="size-3.5" aria-hidden /> Negativas ({r.qtdNegativas})</p>
+              <p className="mt-0.5 font-mono text-2xl font-semibold tabular-nums text-red-900">{formatarHoras(r.negativoSegundos)}</p>
+              <p className="text-xs text-red-800/70">{formatarDecimal(r.negativoSegundos)} h</p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={exportar}
+            disabled={exportando || r.linhas.length === 0}
+            className="flex items-center justify-center gap-2 rounded-xl border border-emerald-600 bg-white px-4 py-2.5 text-sm font-semibold text-emerald-700 transition hover:bg-emerald-50 disabled:opacity-40"
+          >
+            {exportando ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <FileSpreadsheet className="size-4" aria-hidden />}
+            {exportando ? 'Gerando planilha...' : 'Baixar planilha Excel'}
+          </button>
 
           <div className="grid grid-cols-2 gap-3">
             <div className="rounded-2xl border bg-background p-4">
