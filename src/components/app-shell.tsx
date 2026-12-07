@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
-import { Building2, History, LayoutDashboard, LogOut, ScanSearch, ShieldCheck } from 'lucide-react'
+import { Building2, Clock, History, LayoutDashboard, LogOut, ScanSearch, ShieldCheck } from 'lucide-react'
 import { useUsuario } from '@/components/auth-guard'
 import { iniciais } from '@/components/painel/avatar'
 import { auth } from '@/lib/auth/auth'
@@ -13,6 +13,7 @@ const NAV = [
   { href: '/app/analisar', label: 'Analisar', icon: ScanSearch },
   { href: '/app/historico', label: 'Histórico', icon: History },
   { href: '/app/fornecedores', label: 'Fornecedores', icon: Building2 },
+  { href: '/app/horas', label: 'Horas', icon: Clock },
 ]
 
 function Marca({ claro }: { claro?: boolean }) {
@@ -102,7 +103,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <main className="mx-auto w-full max-w-7xl flex-1 px-4 pt-6 pb-28 sm:px-6 lg:px-10 lg:py-10">{children}</main>
 
         {/* navegação inferior (mobile/tablet) */}
-        <nav className="fixed inset-x-3 bottom-3 z-20 grid grid-cols-4 rounded-2xl border bg-background/95 p-1.5 shadow-xl backdrop-blur lg:hidden" aria-label="Principal">
+        <nav className="fixed inset-x-3 bottom-3 z-20 grid grid-cols-5 rounded-2xl border bg-background/95 p-1.5 shadow-xl backdrop-blur lg:hidden" aria-label="Principal">
           {NAV.map(({ href, label, icon: Icon }) => (
             <Link
               key={href}
